@@ -101,7 +101,7 @@ def _onde(obj, projeto: models.Projeto | None) -> tuple[float, float, str | None
     return None
 
 
-ROTULO = {"em_producao": "Em produção", "pronto": "Pronto", "em_campo": "Em campo", "manutencao": "Manutenção"}
+ROTULO = {"em_producao": "Em produção", "pronto": "Pronto", "em_campo": "Em campo", "manutencao": "Manutenção", "desativado": "Desativado"}
 
 
 @router.get("/mapa", response_model=MapaOut)
@@ -137,8 +137,8 @@ def mapa(db: Session = Depends(get_db)):
         pontos[k] = p
 
     unidades = db.scalars(
+        # Todas as unidades, em qualquer status: se está num projeto (ou tem cidade), aparece no mapa
         select(models.Unidade)
-        .where(models.Unidade.status != "desativado")
         .options(joinedload(models.Unidade.proprio), joinedload(models.Unidade.projeto))
         .order_by(models.Unidade.numero_serie)
     )
