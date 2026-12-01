@@ -229,10 +229,20 @@ function CartaoMercadoLivre({ s, admin }: { s: StatusML; admin: boolean }) {
                 <dt className="text-xs text-subtle">Próxima atualização</dt>
                 <dd className="mt-0.5 flex items-center gap-1.5">
                   <Clock className="size-3.5 text-subtle" />
-                  {s.proxima_execucao ? fmtDataHora(s.proxima_execucao) : "—"}
+                  {!s.coleta_ligada ? "Desligada" : s.proxima_execucao ? fmtDataHora(s.proxima_execucao) : "—"}
                 </dd>
               </div>
             </dl>
+
+            {!s.coleta_ligada && (
+              <div className="rounded-xl border border-warn/30 bg-warn-soft p-4 text-sm">
+                <p className="font-medium text-warn">Atualização automática desligada</p>
+                <p className="mt-1 text-muted">
+                  Desde 24/11 o Mercado Livre bloqueia a leitura de preços por aplicativos de fora. Os links continuam salvos para saber
+                  onde comprar; o preço é preenchido à mão em cada produto, na parte de Fornecedores.
+                </p>
+              </div>
+            )}
 
             {s.ultima && (
               <div className="rounded-xl border border-line bg-bg/40 p-4 text-sm">
@@ -283,15 +293,17 @@ function CartaoMercadoLivre({ s, admin }: { s: StatusML; admin: boolean }) {
               <p className="mt-1">
                 Na página do produto, em <strong className="text-fg">Fornecedores</strong>, cole o link da <strong className="text-fg">página do produto</strong>{" "}
                 no Mercado Livre — o endereço com <Codigo>/p/MLB…</Codigo> (é o que aparece ao clicar num resultado da busca). Se o link tiver o vendedor
-                escolhido, o site acompanha o preço dele; senão, a menor oferta. O preço se atualiza sozinho todo dia às {s.horario}.
+                escolhido, o site acompanha o preço dele; senão, a menor oferta.{s.coleta_ligada ? ` O preço se atualiza sozinho todo dia às ${s.horario}.` : ""}
               </p>
             </div>
 
             {admin && (
               <div className="flex flex-wrap gap-2">
-                <Botao variante="primary" onClick={() => atualizar.mutate()} carregando={atualizar.isPending}>
-                  <RefreshCw /> Atualizar agora
-                </Botao>
+                {s.coleta_ligada && (
+                  <Botao variante="primary" onClick={() => atualizar.mutate()} carregando={atualizar.isPending}>
+                    <RefreshCw /> Atualizar agora
+                  </Botao>
+                )}
                 <Botao variante="ghost" onClick={() => setDesconectar(true)} className="hover:text-danger">
                   <Unplug /> Desconectar
                 </Botao>

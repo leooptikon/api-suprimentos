@@ -42,6 +42,9 @@ CLIENT_ID = env("ML_CLIENT_ID")
 CLIENT_SECRET = env("ML_CLIENT_SECRET")
 REDIRECT_URI = env("ML_REDIRECT_URI")
 HORARIO = env("ML_HORARIO") or "07:00"  # hora local (TZ_ESCRITORIO) da atualização diária
+# Desde 24/11/2026 o Mercado Livre bloqueia (403) a leitura de preços por aplicativos de fora.
+# A coleta fica desligada e o preço é preenchido à mão; para religar, ML_COLETA_AUTOMATICA=1.
+COLETA_LIGADA = env("ML_COLETA_AUTOMATICA").lower() in ("1", "true", "sim")
 
 
 class ErroML(Exception):
@@ -370,6 +373,9 @@ def proxima_execucao() -> datetime:
 
 def iniciar_agendador(fabrica_sessao):
     """Confere a cada 5 min se já passou do horário e se a rodada do dia ainda não aconteceu."""
+    if not COLETA_LIGADA:
+        log.info("Coleta automática do Mercado Livre desligada (preços preenchidos à mão)")
+        return
 
     def laco():
         while True:

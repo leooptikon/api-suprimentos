@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 from .. import fotos, models, schemas, services
 from ..auth import admin_requerido, usuario_atual
 from ..db import get_db
+from ..models import agora
 
 router = APIRouter(prefix="/api/produtos", tags=["Produtos"], dependencies=[Depends(usuario_atual)])
 ADMIN = [Depends(admin_requerido)]
@@ -188,7 +189,9 @@ def vincular_fornecedor(produto_id: int, dados: schemas.ProdutoFornecedorIn, db:
     if dados.preferido:
         for pf in produto.fornecedores:
             pf.preferido = False
-    produto.fornecedores.append(models.ProdutoFornecedor(**dados.model_dump()))
+    produto.fornecedores.append(
+        models.ProdutoFornecedor(**dados.model_dump(), preco_atualizado_em=agora() if dados.preco is not None else None)
+    )
     try:
         db.commit()
     except IntegrityError:
@@ -210,6 +213,12 @@ def atualizar_vinculo(
             pf.preferido = False
     if dados.url != vinculo.url:
         vinculo.preco_atualizado_em = vinculo.frete_gratis = vinculo.situacao_anuncio = vinculo.erro_coleta = None
+        if dados.preco is not None:
+            vinculo.preco_atualizado_em = agora()
+    elif dados.preco is not None and dados.preco != vinculo.preco:
+        # Preço conferido à mão: vale como a leitura mais recente e tira o aviso do anúncio
+        vinculo.preco_atualizado_em = agora()
+        vinculo.erro_coleta = None
     for campo, valor in dados.model_dump().items():
         setattr(vinculo, campo, valor)
     try:

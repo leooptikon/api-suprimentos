@@ -361,6 +361,7 @@ export interface StatusML {
   ultima: ExecucaoColeta | null;
   anuncios_monitorados: number;
   reconectar_ate: string | null;
+  coleta_ligada: boolean;
 }
 
 export interface Projeto {

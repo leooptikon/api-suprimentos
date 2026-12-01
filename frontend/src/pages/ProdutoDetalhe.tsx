@@ -620,15 +620,15 @@ function SituacaoColeta({ v }: { v: Vinculo }) {
     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
       {v.erro_coleta ? (
         <span className="text-warn" title={v.erro_coleta}>
-          Não foi possível ler o anúncio
+          {v.erro_coleta.length > 70 ? "Não foi possível ler o anúncio" : v.erro_coleta}
         </span>
       ) : v.preco_atualizado_em ? (
         <span className="flex items-center gap-1 text-subtle" title={fmtDataHora(v.preco_atualizado_em)}>
-          <RefreshCw className="size-3" /> atualizado {fmtRelativo(v.preco_atualizado_em)}
+          <RefreshCw className="size-3" /> preço conferido {fmtRelativo(v.preco_atualizado_em)}
         </span>
       ) : (
         <span className="flex items-center gap-1 text-subtle">
-          <RefreshCw className="size-3" /> aguardando 1ª atualização
+          <RefreshCw className="size-3" /> preço ainda não conferido
         </span>
       )}
       {v.frete_gratis && <span className="text-ok">frete grátis</span>}

@@ -43,6 +43,7 @@ class StatusOut(BaseModel):
     anuncios_monitorados: int
     # O refresh token vale 6 meses; avisamos quando estiver perto de vencer
     reconectar_ate: datetime | None
+    coleta_ligada: bool
 
 
 class ConcluirIn(BaseModel):
@@ -82,10 +83,11 @@ def status(db: Session = Depends(get_db)):
         conectado_em=reg.conectado_em if reg else None,
         redirect_uri=ml.REDIRECT_URI or None,
         horario=ml.HORARIO,
-        proxima_execucao=ml.proxima_execucao() if conectado else None,
+        proxima_execucao=ml.proxima_execucao() if conectado and ml.COLETA_LIGADA else None,
         ultima=_execucao(ultima),
         anuncios_monitorados=sum(1 for u in urls if ml.extrair_id(u)),
         reconectar_ate=reg.conectado_em + timedelta(days=180) if reg and reg.refresh_token and reg.conectado_em else None,
+        coleta_ligada=ml.COLETA_LIGADA,
     )
 
 
@@ -127,6 +129,8 @@ def desconectar(db: Session = Depends(get_db)):
 
 @router.post("/atualizar", response_model=ExecucaoOut, dependencies=ADMIN)
 def atualizar(db: Session = Depends(get_db)):
+    if not ml.COLETA_LIGADA:
+        raise HTTPException(409, "A coleta pelo Mercado Livre está desligada: o preço é preenchido à mão")
     try:
         return _execucao(ml.atualizar_precos(db, automatica=False))
     except ml.ErroML as e:
