@@ -255,7 +255,13 @@ function BuscaRapida({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => vo
           <StatusBadge status={p.status} />
         </span>
       ),
-      executar: () => navegar(`/produtos/${p.id}`),
+      executar: () => {
+        // Deixa a pesquisa no histórico antes do produto: a seta "voltar" do navegador
+        // cai na lista de Produtos já filtrada por esse termo.
+        const pesquisa = termo.trim();
+        if (pesquisa) navegar(`/produtos?busca=${encodeURIComponent(pesquisa)}`);
+        navegar(`/produtos/${p.id}`);
+      },
     }));
     if (!t || "retirar retirada".includes(t))
       lista.push({ chave: "a-ret", icone: <ArrowUpFromLine />, rotulo: "Registrar retirada", executar: () => acoes.movimentar() });
