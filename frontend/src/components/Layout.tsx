@@ -259,8 +259,9 @@ function BuscaRapida({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => vo
         // Deixa a pesquisa no histórico antes do produto: a seta "voltar" do navegador
         // cai na lista de Produtos já filtrada por esse termo.
         const pesquisa = termo.trim();
-        if (pesquisa) navegar(`/produtos?busca=${encodeURIComponent(pesquisa)}`);
-        navegar(`/produtos/${p.id}`);
+        const lista = pesquisa ? `busca=${encodeURIComponent(pesquisa)}` : "";
+        if (lista) navegar(`/produtos?${lista}`);
+        navegar(`/produtos/${p.id}`, { state: { lista } });
       },
     }));
     if (!t || "retirar retirada".includes(t))

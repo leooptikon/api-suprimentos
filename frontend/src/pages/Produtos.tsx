@@ -212,7 +212,7 @@ export function Produtos() {
                 {lista.map((p) => (
                   <tr
                     key={p.id}
-                    onClick={() => navegar(`/produtos/${p.id}`)}
+                    onClick={() => navegar(`/produtos/${p.id}`, { state: { lista: params.toString() } })}
                     className="group cursor-pointer transition-colors hover:bg-surface-2/50"
                   >
                     <td className="max-w-[190px] px-4 py-3 sm:max-w-[360px]">

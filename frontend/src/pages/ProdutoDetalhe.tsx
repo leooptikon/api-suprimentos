@@ -23,7 +23,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 import { useAcoes, useInvalidar } from "../components/acoes";
@@ -44,6 +44,8 @@ export function ProdutoDetalhe() {
   const { admin } = useAuth();
   const invalidar = useInvalidar();
   const navegar = useNavigate();
+  // Filtros da lista de onde viemos (ex.: "busca=bateria"), para a setinha "← Produtos" voltar à mesma pesquisa
+  const filtrosLista = (useLocation().state as { lista?: string } | null)?.lista;
   const [confirmar, setConfirmar] = useState<"arquivar" | "excluir" | null>(null);
   const [vinculo, setVinculo] = useState<Vinculo | "novo" | null>(null);
 
@@ -102,7 +104,7 @@ export function ProdutoDetalhe() {
     <>
       <CabecalhoPagina
         antes={
-          <Link to="/produtos" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
+          <Link to={filtrosLista ? `/produtos?${filtrosLista}` : "/produtos"} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
             <ArrowLeft className="size-4" /> Produtos
           </Link>
         }
